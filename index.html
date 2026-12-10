@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KG STUDIO | 홀리심볼 타이머 v1.1</title>
+<title>KG STUDIO | 홀리심볼 타이머 v1.2</title>
 
 <style>
 * {
@@ -253,6 +252,11 @@ footer {
     font-size: 25px;
   }
 }
+
+.floating-tools { position:fixed; right:18px; bottom:18px; z-index:100; display:flex; flex-direction:column; gap:6px; width:128px; }
+.floating-tools button,.online-count { padding:12px 6px; font-size:12px; font-weight:bold; text-align:center; border:1px solid #444; border-radius:9px; background:#292a2e; color:white; }
+.floating-tools #pipBtn { background:#864bfa; border-color:#a17aff; }
+body { padding-bottom:150px; }
 </style>
 </head>
 
@@ -260,7 +264,7 @@ footer {
 
 <header>
   <div class="logo">KG STUDIO</div>
-  <div class="version">WEB v1.1</div>
+  <div class="version">WEB v1.2</div>
 </header>
 
 <main>
@@ -269,7 +273,7 @@ footer {
 
   <h1>홀리심볼 타이머</h1>
 
-  <p class="gold">WEB VERSION 1.1</p>
+  <p class="gold">WEB VERSION 1.2</p>
 
   <p class="muted">
     다운로드 없이 바로 사용하세요.<br>
@@ -444,7 +448,7 @@ footer {
 
     <h2>📢 업데이트 내역</h2>
 
-    <p class="gold">WEB v1.1</p>
+    <p class="gold">WEB v1.2</p>
 
     <p>
       · 무한 반복 기능 추가<br>
@@ -481,7 +485,7 @@ footer {
 
 <footer>
   © 2026 KG STUDIO · Made by KG<br><br>
-  HOLY SYMBOL TIMER WEB v1.1
+  HOLY SYMBOL TIMER WEB v1.2
 </footer>
 
 <script>
@@ -921,5 +925,53 @@ draw(config.duration);
 
 </script>
 
+<aside class="floating-tools">
+<button id="pipBtn">▣ PIP 띄우기</button>
+<button id="copyBtn">▢ 링크 복사</button>
+<div class="online-count" id="onlineCount" role="status">현재 접속 : 연결 중</div>
+</aside>
+<script>
+const pipButton = document.getElementById('pipBtn');
+pipButton.onclick = async () => {
+  if (!window.documentPictureInPicture) { alert('최신 Chrome 또는 Edge에서 이용해 주세요.'); return; }
+  try {
+    if (window.documentPictureInPicture.window) { window.documentPictureInPicture.window.close(); return; }
+    const w = await window.documentPictureInPicture.requestWindow({width:250,height:150});
+    w.document.body.style.cssText='margin:0;background:#191919;color:white;font-family:sans-serif;text-align:center;display:grid;place-content:center;height:100vh';
+    const label=w.document.createElement('div'); label.textContent='HOLY SYMBOL'; label.style.color='#fbbf24';
+    const time=w.document.createElement('div'); time.style.cssText='font-size:52px;font-weight:bold';
+    w.document.body.append(label,time);
+    const sync=()=>{const c=document.getElementById('clock');time.textContent=c.textContent;time.style.color=c.style.color;};
+    const observer=new MutationObserver(sync);observer.observe(document.getElementById('clock'),{childList:true,characterData:true,subtree:true,attributes:true});sync();
+    w.addEventListener('pagehide',()=>{observer.disconnect();pipButton.textContent='▣ PIP 띄우기';},{once:true});
+    pipButton.textContent='▣ PIP 닫기';
+  } catch(e) { alert('PIP를 열지 못했습니다: '+e.message); }
+};
+document.getElementById('copyBtn').onclick=async()=>{
+ const url=location.origin+location.pathname;
+ try {await navigator.clipboard.writeText(url);document.getElementById('copyBtn').textContent='✓ 복사 완료';setTimeout(()=>document.getElementById('copyBtn').textContent='▢ 링크 복사',1500);} catch(e){prompt('링크를 복사하세요.',url);}
+};
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js';
+import { getAuth, signInAnonymously, setPersistence, inMemoryPersistence } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
+import { getDatabase, ref, onValue, onDisconnect, set } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-database.js';
+const display=document.getElementById('onlineCount');
+try {
+ const app=initializeApp({apiKey:'AIzaSyBu9jtKUx9As0aJkeWtT6hAov02urfsX2E',authDomain:'kg-timer.firebaseapp.com',projectId:'kg-timer',databaseURL:'https://kg-timer-default-rtdb.asia-southeast1.firebasedatabase.app',appId:'1:132619711847:web:6c281590ee361336432bc2'});
+ const auth=getAuth(app);
+ await setPersistence(auth,inMemoryPersistence);
+ const {user}=await signInAnonymously(auth);
+ const db=getDatabase(app), mine=ref(db,'presence/'+user.uid);
+ let connected=false, total=null;
+ const render=()=>{display.textContent=connected&&total!==null?'현재 접속 : '+total+'명':'현재 접속 : 연결 중';};
+ const fail=e=>{console.error(e);display.textContent='현재 접속 : 연결 오류';};
+ onValue(ref(db,'presence'),snap=>{total=snap.size;render();},fail);
+ onValue(ref(db,'.info/connected'),async snap=>{
+   connected=snap.val()===true;render();
+   if(connected){try{await onDisconnect(mine).remove();await set(mine,true);}catch(e){fail(e);}}
+ },fail);
+} catch(e){console.error(e);display.textContent='현재 접속 : 연결 오류';}
+</script>
 </body>
 </html>
