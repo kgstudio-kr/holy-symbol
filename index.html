@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KG STUDIO | 홀리심볼 타이머</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #101010;
+  color: #ffffff;
+  font-family: "Malgun Gothic", sans-serif;
+}
+header {
+  padding: 22px;
+  border-bottom: 1px solid #333;
+  color: #fbbf24;
+  font-size: 20px;
+  font-weight: bold;
+}
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 35px 18px;
+  text-align: center;
+}
+h1 { font-size: 30px; }
+h2 { color: #fbbf24; font-size: 20px; }
+.gold { color: #fbbf24; }
+.muted { color: #999; font-size: 13px; }
+.panel {
+  background: #1b1b1b;
+  border: 1px solid #333;
+  border-radius: 16px;
+  padding: 24px;
+  margin: 24px auto;
+}
+#clock {
+  font-size: clamp(65px, 16vw, 100px);
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  margin: 15px 0;
+}
+.track {
+  height: 7px;
+  background: #333;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 22px;
+}
+#bar {
+  width: 100%;
+  height: 100%;
+  background: #fbbf24;
+}
+button, select {
+  background: #303030;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { filter: brightness(1.2); }
+.primary {
+  background: #fbbf24;
+  color: #111;
+  font-weight: bold;
+  border: none;
+}
+.buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.buttons button { flex: 1; }
+.setting {
+  text-align: left;
+  margin: 20px 0;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: #fbbf24;
+}
+.guide {
+  text-align: left;
+  line-height: 1.9;
+  color: #ccc;
+}
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #777;
+  border-top: 1px solid #333;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+
+<header>KG STUDIO</header>
+
+<main>
+  <p class="gold">MAPLELAND UTILITY</p>
+  <h1>홀리심볼 타이머</h1>
+  <p class="gold">WEB VERSION 1.0</p>
+  <p class="muted">
+    다운로드 없이 바로 사용하는 홀리심볼 타이머
+  </p>
+
+  <section class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="gold">HOLY SYMBOL</span>
+      <button id="settingsBtn">⚙ 설정</button>
+    </div>
+
+    <div id="clock">02:00</div>
+
+    <div class="track">
+      <div id="bar"></div>
+    </div>
+
+    <div class="buttons">
+      <button class="primary" id="start">Q · 재시작</button>
+      <button id="reset">초기화</button>
+    </div>
+
+    <p>
+      음성 알림
+      <select id="alarm">
+        <option value="15">15초 전</option>
+        <option value="20" selected>20초 전</option>
+        <option value="25">25초 전</option>
+        <option value="30">30초 전</option>
+      </select>
+    </p>
+
+    <p class="muted" id="status">시작 대기 중</p>
+  </section>
+
+  <section class="panel" id="settings" hidden>
+    <h2>타이머 설정</h2>
+
+    <div class="setting">
+      재시작 단축키
+      <button id="keyBtn" style="float:right">Q</button>
+      <p class="muted">버튼 클릭 후 원하는 키를 누르세요.</p>
+    </div>
+
+    <div class="setting">
+      음성 볼륨 : <span id="volumeText">80%</span>
+      <input id="volume" type="range"
+        min="0" max="100" value="80">
+    </div>
+
+    <div class="buttons">
+      <button id="preview">음성 미리 듣기</button>
+      <button class="primary" id="save">저장 및 닫기</button>
+    </div>
+  </section>
+
+  <section class="panel guide">
+    <h2>📖 사용 설명서</h2>
+    <p>① 홀리심볼 사용 시 재시작 버튼을 누릅니다.</p>
+    <p>② 120초 타이머가 시작됩니다.</p>
+    <p>③ 설정한 시간이 되면 음성 알림이 재생됩니다.</p>
+    <p>④ 홀리심볼을 다시 사용하면 타이머를 재시작합니다.</p>
+
+    <h2>⚙ 설정 방법</h2>
+    <p>설정 버튼을 눌러 단축키와 음성 볼륨을 변경할 수 있습니다. 설정은 현재 브라우저에 자동 저장됩니다.</p>
+
+    <h2>🎨 타이머 색상</h2>
+    <p>⚪ 흰색 : 정상 진행 중</p>
+    <p>🟡 노란색 : 음성 알림 구간</p>
+    <p>🔴 빨간색 : 종료 10초 전</p>
+
+    <h2>⚠ 주의사항</h2>
+    <p>단축키는 홈페이지에 포커스가 있을 때만 작동합니다. 브라우저 및 절전 상태에 따라 음성 알림이 지연될 수 있습니다.</p>
+    <p>본 프로그램은 비공식 외부 타이머이며 자동 사냥이나 자동 스킬 사용 기능은 없습니다.</p>
+  </section>
+</main>
+
+<footer>
+  © 2026 KG STUDIO · Made by KG
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let config = {
+  key: "q",
+  volume: 80,
+  alarm: 20
+};
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem("kgHolySettings")
+  );
+  if (saved) Object.assign(config, saved);
+} catch(e) {}
+
+let deadline = 0;
+let notified = false;
+let capturing = false;
+
+function saveConfig() {
+  try {
+    localStorage.setItem(
+      "kgHolySettings",
+      JSON.stringify(config)
+    );
+  } catch(e) {}
+}
+
+function updateSettings() {
+  $("keyBtn").textContent = config.key.toUpperCase();
+  $("start").textContent =
+    config.key.toUpperCase() + " · 재시작";
+  $("volume").value = config.volume;
+  $("volumeText").textContent = config.volume + "%";
+  $("alarm").value = config.alarm;
+}
+
+function speak() {
+  if (config.volume === 0) return;
+
+  if (!("speechSynthesis" in window)) {
+    $("status").textContent = "음성 재생 미지원 브라우저";
+    return;
+  }
+
+  speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(
+    "홀리심볼, 홀심 주세요."
+  );
+
+  voice.lang = "ko-KR";
+  voice.volume = config.volume / 100;
+  voice.rate = 0.95;
+  voice.pitch = 1.1;
+
+  const korean = speechSynthesis.getVoices()
+    .find(v => v.lang.startsWith("ko"));
+
+  if (korean) voice.voice = korean;
+
+  speechSynthesis.speak(voice);
+}
+
+function draw(n) {
+  const minutes = String(Math.floor(n / 60))
+    .padStart(2, "0");
+
+  const seconds = String(n % 60)
+    .padStart(2, "0");
+
+  $("clock").textContent = minutes + ":" + seconds;
+
+  const color = n <= 10
+    ? "#ff4545"
+    : n <= config.alarm
+    ? "#fbbf24"
+    : "#ffffff";
+
+  $("clock").style.color = color;
+  $("bar").style.width = (n / 120 * 100) + "%";
+  $("bar").style.background =
+    n <= 10 ? "#ff4545" : "#fbbf24";
+}
+
+function start() {
+  deadline = Date.now() + 120000;
+  notified = false;
+  draw(120);
+  $("status").textContent = "타이머 진행 중";
+}
+
+function reset() {
+  deadline = 0;
+  notified = false;
+  draw(120);
+  $("status").textContent = "시작 대기 중";
+}
+
+$("start").onclick = start;
+$("reset").onclick = reset;
+
+$("settingsBtn").onclick = () => {
+  $("settings").hidden = !$("settings").hidden;
+  capturing = false;
+  updateSettings();
+};
+
+$("keyBtn").onclick = () => {
+  capturing = true;
+  $("keyBtn").textContent = "키 입력 대기";
+};
+
+$("volume").oninput = () => {
+  config.volume = Number($("volume").value);
+  $("volumeText").textContent = config.volume + "%";
+  saveConfig();
+};
+
+$("alarm").onchange = () => {
+  config.alarm = Number($("alarm").value);
+  saveConfig();
+};
+
+$("preview").onclick = speak;
+
+$("save").onclick = () => {
+  capturing = false;
+  updateSettings();
+  saveConfig();
+  $("settings").hidden = true;
+};
+
+document.addEventListener("keydown", e => {
+  if (capturing) {
+    e.preventDefault();
+
+    if (e.key !== "Escape") {
+      config.key = e.key.toLowerCase();
+    }
+
+    capturing = false;
+    updateSettings();
+    saveConfig();
+    return;
+  }
+
+  if (e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+
+  if (["INPUT", "SELECT", "TEXTAREA"]
+      .includes(e.target.tagName)) return;
+
+  if (e.key.toLowerCase() === config.key) {
+    e.preventDefault();
+    start();
+  }
+});
+
+function tick() {
+  if (!deadline) return;
+
+  const n = Math.max(
+    0, Math.ceil((deadline - Date.now()) / 1000)
+  );
+
+  draw(n);
+
+  if (n > 0 && n <= config.alarm && !notified) {
+    notified = true;
+    speak();
+    $("status").textContent = "홀리심볼 재사용 준비!";
+  }
+
+  if (n === 0) {
+    deadline = 0;
+    $("status").textContent = "타이머 종료";
+  }
+}
+
+setInterval(tick, 100);
+document.addEventListener("visibilitychange", tick);
+
+updateSettings();
+draw(120);
+</script>
+
+</body>
+</html>
